@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纸页 · Folio — 模拟纸质书空间记忆阅读器</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/bookshelf.css" />
+  <link rel="stylesheet" href="./css/book.css" />
+  <link rel="stylesheet" href="./css/overlays.css" />
+</head>
+<body data-theme="warm">
+  <!-- ==================== 书架视图 ==================== -->
+  <div id="bookshelf-view" class="view-screen active">
+    <header class="shelf-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="mark-leaf left"></span>
+          <span class="mark-leaf right"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">纸页 <span class="brand-en">Folio</span></h1>
+          <p class="brand-sub">固定版式 · 双页摊开 · 找回纸质书的空间记忆</p>
+        </div>
+      </div>
+
+      <div class="shelf-actions">
+        <span id="storage-mode-badge" class="storage-mode-badge" title="当前数据保存位置"></span>
+        <div class="theme-switcher" role="group" aria-label="纸面与书桌主题">
+          <button class="theme-dot active" data-theme-pick="warm" title="晨光暖纸"></button>
+          <button class="theme-dot" data-theme-pick="parchment" title="羊皮古卷"></button>
+          <button class="theme-dot" data-theme-pick="night" title="夜读胡桃"></button>
+        </div>
+        <button id="btn-import-top" class="btn-primary">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M10 3v10M6 7l4-4 4 4M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2"/>
+          </svg>
+          导入本地书籍
+        </button>
+        <input id="file-input" type="file" accept=".epub,.pdf,.txt,.md,.markdown" multiple hidden />
+      </div>
+    </header>
+
+    <main class="shelf-main">
+      <section id="drop-zone" class="import-banner">
+        <div class="import-banner-inner">
+          <div class="import-icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 9.5C5 8.1 6.1 7 7.5 7H15c1.7 0 3 1.3 3 3v18.5c0-1.1-.9-2-2-2H7.5C6.1 26.5 5 25.4 5 24V9.5z"/>
+              <path d="M31 9.5C31 8.1 29.9 7 28.5 7H21c-1.7 0-3 1.3-3 3v18.5c0-1.1.9-2 2-2h8.5c1.4 0 2.5-1.1 2.5-2.5V9.5z"/>
+            </svg>
+          </div>
+          <div class="import-copy">
+            <strong>将电子书拖入此处，或点击导入</strong>
+            <span>支持 <code>EPUB</code> · <code>PDF</code> · <code>TXT</code> · <code>Markdown</code>，书籍与所有折角、高亮、贴签永久保存在本地硬盘</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="shelf-section">
+        <div class="shelf-section-head">
+          <h2>我的书桌</h2>
+          <span id="shelf-count" class="shelf-count"></span>
+        </div>
+        <div id="book-grid" class="book-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 沉浸式双页阅读视图 ==================== -->
+  <div id="reader-view" class="view-screen">
+    <!-- 顶部轻量化工具栏 -->
+    <header class="reader-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-shelf" class="icon-btn" title="返回书架 (Esc)">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12.5 4.5L7 10l5.5 5.5"/>
+          </svg>
+          <span>书架</span>
+        </button>
+        <div class="topbar-book-meta">
+          <span id="reader-book-title" class="reader-book-title"></span>
+          <span id="reader-chapter-name" class="reader-chapter-name"></span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="btn-layout-lock" class="lock-pill is-locked" title="点击查看或调整固定版式设置">
+          <span class="lock-icon" aria-hidden="true">🔒</span>
+          <span id="lock-pill-text">版式已锁定</span>
+        </button>
+        <div class="zoom-controls" aria-label="整页等比缩放（不改变排版）">
+          <button id="btn-zoom-out" class="tiny-btn" title="等比缩小 (-)">−</button>
+          <button id="btn-zoom-fit" class="tiny-btn zoom-label" title="适应窗口大小 (0)">适应</button>
+          <button id="btn-zoom-in" class="tiny-btn" title="等比放大 (+)">+</button>
+        </div>
+        <button id="btn-view-mode" class="tiny-btn view-mode-btn" title="切换双页 / 单页阅读（保持固定页码不重排，快捷键 V）">双页</button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-add-tab" class="icon-btn" title="在当前页贴一张彩色边缘索引贴 (T)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M4 5.5A1.5 1.5 0 015.5 4h9A1.5 1.5 0 0116 5.5v10.2l-6-3.2-6 3.2V5.5z"/>
+          </svg>
+          <span>贴索引签</span>
+        </button>
+        <button id="btn-add-note" class="icon-btn" title="在当前页空白边添加页边批注 (N)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M4 4h12v9.5L12.5 17H4V4z"/>
+            <path d="M12.5 13.5V17M7 8h6M7 11h4"/>
+          </svg>
+          <span>页边批注</span>
+        </button>
+        <button id="btn-spatial-wall" class="icon-btn accent-btn" title="展开全书版面鸟瞰墙 (G)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="3" y="3" width="5.5" height="6" rx="1"/>
+            <rect x="11.5" y="3" width="5.5" height="6" rx="1"/>
+            <rect x="3" y="11" width="5.5" height="6" rx="1"/>
+            <rect x="11.5" y="11" width="5.5" height="6" rx="1"/>
+          </svg>
+          <span>全书鸟瞰</span>
+        </button>
+        <button id="btn-toc-drawer" class="icon-btn" title="目录、高亮与标记索引 (M)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9"/>
+          </svg>
+          <span>目录/笔记</span>
+        </button>
+        <div class="theme-switcher compact" role="group" aria-label="切换阅读纸色">
+          <button class="theme-dot active" data-theme-pick="warm" title="晨光暖纸"></button>
+          <button class="theme-dot" data-theme-pick="parchment" title="羊皮古卷"></button>
+          <button class="theme-dot" data-theme-pick="night" title="夜读胡桃"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 书桌主舞台：等比缩放的双页摊开纸质书 -->
+    <main id="book-desk-stage" class="book-desk-stage">
+      <!-- 左右快速翻页热区按钮 -->
+      <button id="btn-prev-spread" class="spread-nav-btn prev" title="翻到上一跨页 (← / PageUp)" aria-label="上一跨页">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
+
+      <div id="book-scale-host" class="book-scale-host">
+        <div id="physical-book" class="physical-book">
+          <!-- 硬壳封面底板 -->
+          <div class="book-cover-board" aria-hidden="true"></div>
+
+          <!-- 左侧书口厚度 + 探出标签 + 快翻交互层 -->
+          <div id="left-edge-zone" class="book-edge-zone left" title="滑动或拖动左侧书口，快速预览并回翻">
+            <div id="left-sticky-tabs" class="edge-tabs-layer left"></div>
+            <div id="left-page-stack" class="page-stack left">
+              <div id="left-edge-marks" class="edge-marks-layer"></div>
+            </div>
+          </div>
+
+          <!-- 左页纸面 -->
+          <section id="left-page" class="book-page left-page" data-side="left">
+            <button class="dog-ear-btn left" data-dog-ear="left" title="折角 / 取消折角">
+              <span class="dog-ear-fold"></span>
+            </button>
+            <div class="page-header">
+              <span class="running-title" id="left-running-header"></span>
+            </div>
+            <div class="page-content-viewport" id="left-page-viewport"></div>
+            <div class="page-margin-notes left" id="left-margin-notes"></div>
+            <div class="page-footer">
+              <span class="page-number" id="left-page-number"></span>
+              <span class="page-heat-badge" id="left-heat-badge"></span>
+            </div>
+          </section>
+
+          <!-- 中缝书脊 -->
+          <div class="book-spine-crease" aria-hidden="true"></div>
+
+          <!-- 右页纸面 -->
+          <section id="right-page" class="book-page right-page" data-side="right">
+            <button class="dog-ear-btn right" data-dog-ear="right" title="折角 / 取消折角">
+              <span class="dog-ear-fold"></span>
+            </button>
+            <div class="page-header">
+              <span class="running-title" id="right-running-header"></span>
+            </div>
+            <div class="page-content-viewport" id="right-page-viewport"></div>
+            <div class="page-margin-notes right" id="right-margin-notes"></div>
+            <div class="page-footer">
+              <span class="page-heat-badge" id="right-heat-badge"></span>
+              <span class="page-number" id="right-page-number"></span>
+            </div>
+          </section>
+
+          <!-- 右侧书口厚度 + 探出标签 + 快翻交互层 -->
+          <div id="right-edge-zone" class="book-edge-zone right" title="滑动或拖动右侧书口，快速预览并向后翻">
+            <div id="right-page-stack" class="page-stack right">
+              <div id="right-edge-marks" class="edge-marks-layer"></div>
+            </div>
+            <div id="right-sticky-tabs" class="edge-tabs-layer right"></div>
+          </div>
+
+          <!-- 3D 翻页动画层 -->
+          <div id="page-flip-sheet" class="page-flip-sheet" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <button id="btn-next-spread" class="spread-nav-btn next" title="翻到下一跨页 (→ / Space)" aria-label="下一跨页">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <!-- 拇指快翻悬浮微型书页预览 -->
+      <div id="riffle-preview" class="riffle-preview hidden">
+        <div class="riffle-spread-mini">
+          <div id="riffle-mini-left" class="riffle-mini-page"></div>
+          <div id="riffle-mini-right" class="riffle-mini-page"></div>
+        </div>
+        <div class="riffle-meta">
+          <div id="riffle-page-label" class="riffle-page-label"></div>
+          <div id="riffle-chapter-label" class="riffle-chapter-label"></div>
+          <div id="riffle-snippet" class="riffle-snippet"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部极简空间位置条（带页码直达与物理刻度） -->
+    <footer class="reader-footer">
+      <div class="footer-left">
+        <span id="footer-page-status" class="footer-page-status">第 1–2 页 / 共 0 页</span>
+        <span id="footer-spatial-hint" class="footer-spatial-hint">提示：拖动左右书口可「拇指快翻」，按 G 鸟瞰全书版面</span>
+      </div>
+      <div class="footer-right">
+        <label class="jump-page-box">
+          <span>翻至第</span>
+          <input id="input-jump-page" type="number" min="1" placeholder="页码" />
+          <span>页</span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 划词浮动高亮工具条 ==================== -->
+  <div id="selection-toolbar" class="selection-toolbar hidden" role="toolbar" aria-label="荧光笔与批注">
+    <button class="hl-swatch" data-hl-color="yellow" title="琥珀黄高亮"></button>
+    <button class="hl-swatch" data-hl-color="pink" title="樱花粉高亮"></button>
+    <button class="hl-swatch" data-hl-color="mint" title="薄荷绿高亮"></button>
+    <button class="hl-swatch" data-hl-color="blue" title="雾霾蓝高亮"></button>
+    <span class="toolbar-sep"></span>
+    <button id="btn-hl-with-note" class="toolbar-action">高亮+批注</button>
+    <button id="btn-copy-selection" class="toolbar-action">复制</button>
+  </div>
+
+  <!-- ==================== 高亮点击删除/编辑气泡 ==================== -->
+  <div id="highlight-popover" class="highlight-popover hidden">
+    <div class="hl-pop-colors">
+      <button class="hl-swatch sm" data-recolor="yellow" title="改为琥珀黄"></button>
+      <button class="hl-swatch sm" data-recolor="pink" title="改为樱花粉"></button>
+      <button class="hl-swatch sm" data-recolor="mint" title="改为薄荷绿"></button>
+      <button class="hl-swatch sm" data-recolor="blue" title="改为雾霾蓝"></button>
+    </div>
+    <button id="btn-hl-pop-note" class="toolbar-action">写批注</button>
+    <button id="btn-hl-pop-delete" class="toolbar-action danger">擦除</button>
+  </div>
+
+  <!-- ==================== 全书版面鸟瞰墙 ==================== -->
+  <div id="spatial-wall-overlay" class="spatial-wall-overlay hidden" role="dialog" aria-modal="true" aria-label="全书版面鸟瞰墙">
+    <header class="wall-header">
+      <div class="wall-title-group">
+        <h2>全书版面鸟瞰墙</h2>
+        <span id="wall-subtitle" class="wall-subtitle">按视觉轮廓、插图、高亮色块与常翻热度快速定位记忆中的那一页</span>
+      </div>
+      <div class="wall-controls">
+        <div class="wall-search-box">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/>
+          </svg>
+          <input id="wall-search-input" type="search" placeholder="搜索印象中的只言片语…" />
+          <span id="wall-search-count" class="wall-search-count"></span>
+        </div>
+        <div class="wall-filter-tabs" role="tablist">
+          <button class="wall-filter-btn active" data-wall-filter="all">全部页</button>
+          <button class="wall-filter-btn" data-wall-filter="annotated">高亮/批注</button>
+          <button class="wall-filter-btn" data-wall-filter="marked">折角/贴签</button>
+          <button class="wall-filter-btn" data-wall-filter="hot">常翻热点</button>
+        </div>
+        <button id="btn-close-wall" class="icon-btn">返回阅读 (Esc)</button>
+      </div>
+    </header>
+    <div id="wall-grid-scroll" class="wall-grid-scroll">
+      <div id="wall-spread-grid" class="wall-spread-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 侧边目录 / 笔记 / 索引抽屉 ==================== -->
+  <aside id="side-drawer" class="side-drawer hidden" aria-label="目录与记忆索引">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-drawer-tab="toc">目录</button>
+        <button class="drawer-tab" data-drawer-tab="marks">折角与贴签</button>
+        <button class="drawer-tab" data-drawer-tab="notes">高亮与批注</button>
+      </div>
+      <button id="btn-close-drawer" class="tiny-btn" title="关闭">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <button id="btn-export-md" class="btn-export-md" title="导出本书高亮、批注、折角与贴签为 Markdown (快捷键 E)">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M10 3v10M6.5 9.5L10 13l3.5-3.5M4 15.5h12"/>
+        </svg>
+        导出阅读笔记 (.md)
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 通用弹窗（版式锁定/重排、贴签、批注） ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- ==================== 排版进度遮罩 ==================== -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="loading-book-anim" aria-hidden="true">
+        <div class="loading-page"></div>
+        <div class="loading-page"></div>
+        <div class="loading-page"></div>
+      </div>
+      <div id="loading-title" class="loading-title">正在定版装帧…</div>
+      <div id="loading-detail" class="loading-detail">正在为每一页锁定固定的纸面坐标与视觉轮廓</div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- 离线本地解析依赖（相对路径，兼容本地服务与 GitHub Pages 子路径） -->
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./vendor/marked.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

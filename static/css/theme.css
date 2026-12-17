@@ -1,0 +1,257 @@
+/* ==========================================================================
+   纸页 · Folio — 纸质质感主题变量与基础排版样式
+   ========================================================================== */
+
+:root {
+  --desk-bg: #e4ddd0;
+  --desk-vignette: radial-gradient(ellipse at 50% 42%, #efeae0 0%, #dfd6c7 62%, #d1c6b4 100%);
+  --surface: rgba(252, 249, 242, 0.92);
+  --surface-solid: #faf6ee;
+  --surface-hover: #f2eadc;
+  --border: rgba(94, 74, 52, 0.16);
+  --border-strong: rgba(94, 74, 52, 0.28);
+
+  --ink-primary: #222222;
+  --ink-secondary: #5a4e42;
+  --ink-muted: #847565;
+
+  --accent: #a65336;
+  --accent-hover: #8d4329;
+  --accent-soft: rgba(166, 83, 54, 0.12);
+
+  --paper-bg: #fdfcf9;
+  --paper-bg-shade: #f5f0e5;
+  --paper-edge-light: #f3ecde;
+  --paper-edge-line: rgba(130, 108, 82, 0.22);
+  --paper-cover: #5b4534;
+  --paper-cover-border: #3f2f23;
+  --paper-shadow: 0 24px 54px rgba(48, 35, 22, 0.24), 0 6px 16px rgba(48, 35, 22, 0.14);
+
+  --hl-yellow: rgba(247, 209, 77, 0.42);
+  --hl-pink: rgba(244, 148, 164, 0.38);
+  --hl-mint: rgba(116, 212, 165, 0.36);
+  --hl-blue: rgba(132, 190, 245, 0.36);
+
+  --ui-font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --serif-font: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+body[data-theme="parchment"] {
+  --desk-bg: #d4c4ab;
+  --desk-vignette: radial-gradient(ellipse at 50% 42%, #e3d5bf 0%, #cfc0a7 65%, #bca98c 100%);
+  --surface: rgba(246, 237, 219, 0.94);
+  --surface-solid: #f5ecd9;
+  --surface-hover: #ebe0c8;
+  --border: rgba(98, 72, 42, 0.2);
+  --border-strong: rgba(98, 72, 42, 0.34);
+
+  --ink-primary: #2e2318;
+  --ink-secondary: #68523d;
+  --ink-muted: #8f775d;
+
+  --accent: #91412b;
+  --accent-hover: #753220;
+  --accent-soft: rgba(145, 65, 43, 0.14);
+
+  --paper-bg: #f5ecd8;
+  --paper-bg-shade: #eadec4;
+  --paper-edge-light: #e7d9bc;
+  --paper-edge-line: rgba(116, 89, 58, 0.26);
+  --paper-cover: #5d362c;
+  --paper-cover-border: #3d211a;
+  --paper-shadow: 0 26px 58px rgba(56, 36, 18, 0.28), 0 6px 18px rgba(56, 36, 18, 0.16);
+}
+
+body[data-theme="night"] {
+  --desk-bg: #171412;
+  --desk-vignette: radial-gradient(ellipse at 50% 40%, #26211d 0%, #191614 68%, #100e0d 100%);
+  --surface: rgba(36, 32, 29, 0.94);
+  --surface-solid: #26221f;
+  --surface-hover: #332d28;
+  --border: rgba(226, 208, 184, 0.14);
+  --border-strong: rgba(226, 208, 184, 0.26);
+
+  --ink-primary: #e4dacb;
+  --ink-secondary: #b5a795;
+  --ink-muted: #857869;
+
+  --accent: #d4825c;
+  --accent-hover: #e29570;
+  --accent-soft: rgba(212, 130, 92, 0.18);
+
+  --paper-bg: #26221e;
+  --paper-bg-shade: #1e1b18;
+  --paper-edge-light: #302b26;
+  --paper-edge-line: rgba(225, 205, 180, 0.14);
+  --paper-cover: #151210;
+  --paper-cover-border: #0a0908;
+  --paper-shadow: 0 28px 66px rgba(0, 0, 0, 0.62), 0 8px 22px rgba(0, 0, 0, 0.45);
+
+  --hl-yellow: rgba(235, 190, 56, 0.30);
+  --hl-pink: rgba(226, 114, 136, 0.30);
+  --hl-mint: rgba(94, 194, 146, 0.28);
+  --hl-blue: rgba(102, 166, 232, 0.30);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--ui-font);
+  color: var(--ink-primary);
+  background: var(--desk-vignette);
+  text-rendering: optimizeLegibility;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.view-screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.view-screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 按钮体系 */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fffaf5;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(166, 83, 54, 0.28);
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.14s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--border);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  transition: background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
+}
+
+.icon-btn.accent-btn {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.icon-btn.accent-btn:hover {
+  background: var(--accent);
+  color: #fffaf5;
+}
+
+.tiny-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.tiny-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink-primary);
+}
+
+/* 主题切换圆点 */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.theme-switcher.compact {
+  padding: 4px 7px;
+  gap: 6px;
+}
+
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(90, 70, 50, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.theme-dot[data-theme-pick="warm"] { background: #fcf9f2; }
+.theme-dot[data-theme-pick="parchment"] { background: #ecdec0; }
+.theme-dot[data-theme-pick="night"] { background: #26221e; border-color: rgba(230, 210, 185, 0.4); }
+
+.theme-dot.active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--accent);
+}

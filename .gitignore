@@ -1,0 +1,25 @@
+# 个人本地书库（严禁上传至 Git，保护版权与阅读隐私）
+library/
+
+# Windows 便携版打包产物（请上传至 GitHub Releases，而非提交到源码历史）
+build/
+dist/
+release/
+*.spec
+
+# 宣传视频与中间媒体工程文件（建议直接拖入 GitHub README 编辑器托管视频）
+promo/
+*.mp4
+*.wav
+
+# Python / 编辑器 / 系统临时文件
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
