@@ -16,9 +16,11 @@
 
 ![纸页 · Folio 固定双页摊开阅读界面](./docs/screenshots/hero-spread.png)
 
-<!-- 💡 上传到 GitHub 后，可以在网页端编辑 README 时直接把 promo/folio-promo.mp4 拖到此处，GitHub 会自动生成原生高清视频播放器 -->
-
 </div>
+
+### 宣传视频演示（41 秒速览核心功能）
+
+https://github.com/user-attachments/assets/8e32e6dd-783a-43ea-b364-e54588aa2b45
 
 ---
 
